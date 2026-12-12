@@ -15,6 +15,7 @@
     justify-content: center;
     color: white;
     margin: 0;
+    touch-action: none;
   }
   h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
   #score { font-size: 1.5rem; margin: 10px; }
@@ -22,16 +23,29 @@
     border-radius: 15px;
     background: #1a1a2e;
     box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    max-width: 95vw;
+    height: auto;
     cursor: crosshair;
   }
-  a { color: white; margin-top: 20px; text-decoration: none; opacity: 0.8; }
+  .back-btn {
+    margin-top: 25px;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 25px;
+    background: white;
+    color: #3498db;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+  }
 </style>
 </head>
 <body>
   <h1>⭐ Fang die Sterne</h1>
   <div id="score">Punkte: 0</div>
   <canvas id="game" width="500" height="400"></canvas>
-  <a href="index.html">← Zurück zur Übersicht</a>
+  <a href="https://DarkPoeniX-pgn.github.io/Spielewelt-/" class="back-btn">← Zurück zur Auswahl</a>
 
 <script>
 const canvas = document.getElementById('game');
@@ -40,14 +54,13 @@ const scoreEl = document.getElementById('score');
 
 let stars = [];
 let score = 0;
-let gameLoop;
 
 function createStar() {
   stars.push({
     x: Math.random() * (canvas.width - 40) + 20,
     y: -20,
     speed: 2 + Math.random() * 3,
-    size: 20 + Math.random() * 15
+    size: 25 + Math.random() * 20
   });
 }
 
@@ -64,32 +77,42 @@ function draw() {
 function update() {
   stars.forEach((star, i) => {
     star.y += star.speed;
-    if (star.y > canvas.height + 30) {
+    if (star.y > canvas.height + 40) {
       stars.splice(i, 1);
     }
   });
 
-  if (Math.random() < 0.03) createStar();
+  if (Math.random() < 0.025) createStar();
 
   draw();
 }
 
-canvas.addEventListener('click', e => {
+function catchStar(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = (clientX - rect.left) * scaleX;
+  const my = (clientY - rect.top) * scaleY;
 
-  stars.forEach((star, i) => {
+  for (let i = stars.length - 1; i >= 0; i--) {
+    const star = stars[i];
     if (Math.abs(mx - star.x) < star.size && Math.abs(my - star.y) < star.size) {
       score++;
       scoreEl.textContent = 'Punkte: ' + score;
       stars.splice(i, 1);
+      break;
     }
-  });
-});
+  }
+}
 
-gameLoop = setInterval(update, 30);
+// Klick und Touch
+canvas.addEventListener('click', e => catchStar(e.clientX, e.clientY));
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  catchStar(e.touches[0].clientX, e.touches[0].clientY);
+}, {passive: false});
+
+setInterval(update, 30);
 </script>
-  <a href="https://DarkPoeniX-pgn.github.io/Spielewelt-/" class="back-btn">← Zurück zur Auswahl</a>
 </body>
 </html>
