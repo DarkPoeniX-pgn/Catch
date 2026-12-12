@@ -25,7 +25,6 @@
     box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     max-width: 95vw;
     height: auto;
-    cursor: crosshair;
   }
   .back-btn {
     margin-top: 25px;
@@ -57,10 +56,10 @@ let score = 0;
 
 function createStar() {
   stars.push({
-    x: Math.random() * (canvas.width - 40) + 20,
-    y: -20,
-    speed: 2 + Math.random() * 3,
-    size: 25 + Math.random() * 20
+    x: Math.random() * (canvas.width - 50) + 25,
+    y: -30,
+    speed: 1.8 + Math.random() * 2.5,
+    size: 30 + Math.random() * 20
   });
 }
 
@@ -70,20 +69,19 @@ function draw() {
 
   stars.forEach(star => {
     ctx.font = star.size + 'px Arial';
+    ctx.textAlign = 'center';
     ctx.fillText('⭐', star.x, star.y);
   });
 }
 
 function update() {
-  stars.forEach((star, i) => {
-    star.y += star.speed;
-    if (star.y > canvas.height + 40) {
+  for (let i = stars.length - 1; i >= 0; i--) {
+    stars[i].y += stars[i].speed;
+    if (stars[i].y > canvas.height + 40) {
       stars.splice(i, 1);
     }
-  });
-
-  if (Math.random() < 0.025) createStar();
-
+  }
+  if (Math.random() < 0.03) createStar();
   draw();
 }
 
@@ -96,7 +94,8 @@ function catchStar(clientX, clientY) {
 
   for (let i = stars.length - 1; i >= 0; i--) {
     const star = stars[i];
-    if (Math.abs(mx - star.x) < star.size && Math.abs(my - star.y) < star.size) {
+    // Größerer Trefferbereich
+    if (Math.abs(mx - star.x) < star.size * 0.7 && Math.abs(my - star.y) < star.size * 0.7) {
       score++;
       scoreEl.textContent = 'Punkte: ' + score;
       stars.splice(i, 1);
@@ -105,11 +104,11 @@ function catchStar(clientX, clientY) {
   }
 }
 
-// Klick und Touch
 canvas.addEventListener('click', e => catchStar(e.clientX, e.clientY));
 canvas.addEventListener('touchstart', e => {
   e.preventDefault();
-  catchStar(e.touches[0].clientX, e.touches[0].clientY);
+  const touch = e.touches[0];
+  catchStar(touch.clientX, touch.clientY);
 }, {passive: false});
 
 setInterval(update, 30);
